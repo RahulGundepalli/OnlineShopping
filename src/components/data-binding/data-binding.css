@@ -1,0 +1,17 @@
+header{
+    display: flex;
+    justify-content: space-between;
+    border: 1px solid gray;
+    padding: 15px;
+}
+
+.btn{
+    background-color: blue;
+    color: white;
+    width:80px ;
+    height: 40px;
+    border: none;
+    border-radius: 5px;
+    letter-spacing: 1px;
+    margin-top: 15px;
+}

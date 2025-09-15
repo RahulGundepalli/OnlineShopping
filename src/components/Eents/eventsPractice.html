@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width" initial-scale="100">
+        <title>
+            document
+        </title>
+        <script>
+                
+
+
+                //    function bodyLoad(){
+                //     var btnDelete = document.createElement("button");
+                         
+                //       btnDelete.innerHTML="Delete";
+
+                //       btnDelete.addEventListener("click",()=>{
+                //         document.write("Delete succesfully");
+                //       })
+
+                //   document.querySelector("body").appendChild(btnDelete);
+
+                //   document.getElementById("btnUpdate").addEventListener("click",()=>{
+                //     document.write("Updated sucesfully");
+                //   })
+
+                //    }
+
+
+                //       function insertClick(){
+                //     document.write("Insert Succesfully completed");
+                //    }
+
+
+
+             function insertClick(){
+
+           document.write("INserted succesfully");
+
+             }
+
+             function bodyLoad(){
+
+                var btnDelete = document.createElement("button");
+                btnDelete.innerHTML="Delete";
+                btnDelete.addEventListener("click",()=>{
+                    document.write("Deleted sucessfuly");
+                })
+                document.querySelector("body").appendChild(btnDelete);
+
+                document.getElementById("btnUpdate").addEventListener("click",()=>{
+                    document.write("Updated succesfully");
+                })
+
+             }
+
+
+        </script>
+    </head>
+    <body onload="bodyLoad()">
+        <button onclick="insertClick()">Insert</button>
+        <button id="btnUpdate">Update</button>
+    </body>
+
+</html>

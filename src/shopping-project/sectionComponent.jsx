@@ -1,0 +1,184 @@
+import axios from "axios"
+import { HomeComponent } from "./home";
+import { useEffect, useState } from "react";
+import {Card,CardActions,CardContent, CardMedia,  Button, Typography} from "@mui/material";
+import bird from '../shopping-project/images/bird-1.jpeg'
+import {  useNavigate } from "react-router-dom";
+import { FooterComponent } from "./footer";
+
+export function SectionComponent({ addToCart }) {
+
+    const [products, setProducts] = useState([{ id: '', title: '', category: '', image: '' }]);
+    const[newproduct,setNewProduct] = useState([{category_id:0,category_Name:'',discription:'',image:''}]);
+    const[homelayout,setHomelayout] = useState([{productId:'',image:'',name:''}]);
+    const navigate = useNavigate();
+
+    function getNewProducts(){
+        axios.get(`http://127.0.0.1:5231/get-products`)
+        .then(response=>{
+            setNewProduct(response.data);
+            console.log(response.data);
+            console.log(newproduct.category_Name);
+        
+        })
+    }
+
+
+    function getHomeLayout(){
+        axios.get(`http://127.0.0.1:5231/get-home-page-layout`)
+        .then(response=>{
+           setHomelayout(response.data);
+           console.log(homelayout);
+        })
+    }
+
+
+    useEffect(() => {
+        axios.get(`https://fakestoreapi.com/products/`)
+            .then(response => {
+                setProducts(response.data);
+            })
+              getNewProducts();
+              getHomeLayout();
+    }, []);
+
+    function handleAddToCart(pro) {
+        console.log(pro)
+        alert("Cart added Succesfully");
+        addToCart(pro);
+    }
+
+
+    function handleShowClick(categoryName){
+
+            
+            const productCategoryName = categoryName.toLowerCase();
+            console.log(productCategoryName);
+            
+            //  alert("are u shore");
+        
+            navigate(productCategoryName);
+
+           
+
+    }
+
+
+
+    return (
+        <div className="container-fluid p-3">
+
+            <div className="d-flex justify-content-between fs-6">
+                <div className="fs-1 font-monospace">Featured Products</div>
+                <div className="d-flex">
+                    <div><button className="btn btn-outline-danger">BEST SELLERS</button></div>
+                    <div className="mx-4"><button className="btn btn-outline-primary">NEW ARRIVALS</button></div>
+                </div>
+            </div>
+            <div className="card-container w-100 p-5">
+                {
+                    products.map((item, index) => (
+                        <div key={index} className="card" style={{ width: '400px' }} >
+                            <div className="text-center p-3 effect">
+                                <img src={item.image} alt="" className="text-center" width={"200px"} height={'150px'} />
+                            </div>
+                            <div className="card-header">
+                                <p className="card-title text-truncate text-center" style={{ height: '80px' }}>{item.title}</p>
+                            </div>
+                            <div className="card-body d-flex justify-content-between">
+                                {/* <div>{IndexComponent}  </div> */}
+                                <div></div>
+                            </div>
+                            <div className="card-footer">
+                            </div>
+                            <button onClick={() => handleAddToCart(item)} className="btn btn-warning w-100 p-2">
+                                Add to Cart <span className="bi ms-1 bi-cart4"></span>
+                            </button>
+                        </div>
+                    ))
+                }
+            </div>
+            <div>
+                <div className="d-flex justify-content-between p-4">
+                    <div>Blog Posts & News</div>
+                    <div>VIEw ALL</div>
+                </div>
+            </div>
+             <div className="border  border-1">
+              <div className="row p-5 bg-light">
+                  {
+                    newproduct.map((item,index)=>(
+                        <div key={item.category_id} className="col-4">
+                               <div className="">
+                                   <Card  sx={{ maxWidth: 345 }}>
+                                      <CardMedia sx={{ height: 200 }} className="inner-banner" loading="lazy" image={item.image} alt="no bird" title="bird-title" />
+                                      <CardContent>
+                                        <Typography gutterBottom variant="h5" component="div">{item.category_Name}</Typography>
+                                        <Typography className="card-text two-line-truncate" variant="body2" sx={{ color: 'text.secondary' }}>
+                                              {item.discription}
+                                        </Typography>
+                                      </CardContent>
+                                      <CardActions className="d-flex justify-content-center">
+                                          {/* <Button size="small">Share</Button> */}
+                                         <button className="btn btn-dark w-100" onClick={()=> handleShowClick(item.category_Name)}>SHOW ALL</button>
+                                      </CardActions>
+                                   </Card>
+                               </div>
+                        </div>
+                    ))
+                  }
+
+
+
+          
+
+             </div>
+             </div>
+
+
+
+
+        
+                      
+ <div className="bg-secondary banners p-5 w-100">
+ <div className="container">
+  <div className="row gx-3">
+   
+    {
+    homelayout[0] && (
+      <div className="col-6 mb-4">
+        <div className="inner-banner">
+          <img src={homelayout[0].image}  style={{height:'500px',width:'550px',objectFit:'cover'}}  alt={homelayout[0].name} />
+          {/* <button className="">{homelayout[0].name}</button> */}
+        </div>
+      </div>
+    )
+    }
+  <div className="col-lg-4">
+      {
+      homelayout.slice(1,3).map((item, idx) => (
+        <div key={idx} className="mb-4 inner-banner">
+          <img src={item.image} className="" style={{height:'240px',width:'500px',objectFit:'cover'}} alt={item.name} />
+          
+        </div>
+      ))
+      
+      }
+    </div>
+  </div>
+</div>
+
+ 
+
+             </div>
+
+          <FooterComponent></FooterComponent>
+          
+        </div>
+    )
+}
+
+
+
+
+

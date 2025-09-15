@@ -1,0 +1,185 @@
+/* 1. Keyframes with both standard and prefixed size */
+@keyframes ZoomOut {
+  0% {
+    background-size: 120% auto;
+    -webkit-background-size: 120% auto;
+  }
+  100% {
+    background-size: 100% auto;
+    -webkit-background-size: 100% auto;
+  }
+}
+
+/* 2. Header background with ZoomOut */
+.carousel-header {
+  position: relative;
+  width: 100%;
+  height: 650px;
+
+  background-image:
+    url('../shopping-project/images/background-1.jpg'),
+    linear-gradient(rgba(0, 0, 0, 0.322));
+  background-position: center;
+  background-repeat: no-repeat;
+  background-blend-mode: overlay;
+  background-size: 120% auto;
+  -webkit-background-size: 120% auto;
+
+  animation: ZoomOut 4s ease-out forwards;
+  -webkit-animation: ZoomOut 4s ease-out forwards;
+}
+
+/* 3. Fit carousel images */
+.one {
+  width: 100%;
+  height: 650px;
+  object-fit: cover;
+}
+
+/* 4. Optional: ensure caption text is visible */
+.carousel-caption {
+  bottom: auto;
+  top: 20%;
+  transform: translateY(-20%);
+}
+
+.carousel-caption h1 {
+  color: #fff;
+  font-size: 3rem;
+  text-align: left;
+  margin-left: 20px;
+}
+
+
+.vendor{
+  cursor: pointer;
+}
+
+/* 5. Bootstrap-independent styles */
+.my-custom-select {
+  outline: none;
+  border-radius: 3px;
+  padding: 6px 8px;
+  font-size: 14px;
+  color: black;
+  width: 100px;
+  text-align: center;
+  border: 1px solid rgba(0, 0, 0, 0.062);
+}
+
+.navs {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background-color: rgba(0, 0, 0, 0.334);
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+.navs.visible {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.arrows {
+  position: absolute;
+  right: 100px;
+  bottom: 100px;
+}
+.arrows button {
+  background-color: white;
+  margin-left: 10px;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+}
+.arrows button:hover {
+  background-color: rgba(245, 245, 245, 0.808);
+}
+
+.card-container {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  place-items: center;
+}
+
+/* Add back your additional styles (shopNow, title, effects, etc.) below */
+
+
+
+
+.title .rr{
+  font-family: 'Courier New';
+  margin-top: 100px;
+  color: white;
+  font-size: 80px;
+}
+
+
+
+
+/* ------------------------------------------- */
+
+.chair:hover{
+
+  background-color: yellow;
+  color: black;
+}
+
+
+/* ------------ */
+
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  text-overflow: ellipsis; /* optional, but commonly used */
+}
+
+
+
+.carousel-item{
+  
+
+}
+
+
+
+.inner-banner img {
+  transition: transform 0.3s ease; /* smooth transition */
+  display: block; /* to avoid inline img weirdness */
+  /* optional: border-radius, box-shadow if you want */
+}
+
+.banners img:hover {
+  transform: scale(1.1); /* zoom in by 10% */
+  z-index: 10; /* make sure hovered image comes on top */
+  /* No border or outline change */
+}
+.banners img {
+  outline: none;
+  border: none;
+}
+
+.inner-banner{
+  overflow: hidden;
+}
+
+
+
+
+  /* .inner-banner  CardMedia{
+      transition: transform 0.3s ease; 
+      display: block;
+  }
+
+
+  .banners CardMedia:hover {
+
+      transform: scale(1.1); 
+  z-index: 10;
+  } */
+
+
+
+
