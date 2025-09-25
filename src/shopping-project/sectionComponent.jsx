@@ -1,17 +1,36 @@
 import axios from "axios"
 import { HomeComponent } from "./home";
-import { useEffect, useState } from "react";
+import { useEffect, useState,useRef } from "react";
 import {Card,CardActions,CardContent, CardMedia,  Button, Typography} from "@mui/material";
 import bird from '../shopping-project/images/bird-1.jpeg'
 import {  useNavigate } from "react-router-dom";
 import { FooterComponent } from "./footer";
+
+
+function formatTime(seconds) {
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = seconds % 60;
+  const hh = String(h).padStart(2, '0');
+  const mm = String(m).padStart(2, '0');
+  const ss = String(s).padStart(2, '0');
+  return `${hh}:${mm}:${ss}`;
+}
 
 export function SectionComponent({ addToCart }) {
 
     const [products, setProducts] = useState([{ id: '', title: '', category: '', image: '' }]);
     const[newproduct,setNewProduct] = useState([{category_id:0,category_Name:'',discription:'',image:''}]);
     const[homelayout,setHomelayout] = useState([{productId:'',image:'',name:''}]);
+    const[timeleft,setTimeLeft] = useState(0);
+    const intervalRef = useRef(null);
+
     const navigate = useNavigate();
+
+
+    
+
+
 
     function getNewProducts(){
         axios.get(`http://127.0.0.1:5231/get-products`)
@@ -19,7 +38,7 @@ export function SectionComponent({ addToCart }) {
             setNewProduct(response.data);
             console.log(response.data);
             console.log(newproduct.category_Name);
-        
+            
         })
     }
 
@@ -38,9 +57,80 @@ export function SectionComponent({ addToCart }) {
             .then(response => {
                 setProducts(response.data);
             })
+            
               getNewProducts();
               getHomeLayout();
+            //   SettOffer();
+           
+            const initial = 1800;
+            setTimeLeft(initial);
+
+    //    intervalRef.current = setInterval(()=>{
+    //     setTimeLeft(prev=>{
+    //         if(prev<=1){
+    //             clearInterval(intervalRef.current);
+    //             return 0;
+
+    //         }
+    //         else{
+    //             return prev-1;
+    //         }
+    //     })
+    //    },1000) ;
+       
+       
+    //    return ()=>{
+    //     if( intervalRef.current) clearInterval(intervalRef.current);
+    //    }
+
+
+    const intervalid = setInterval(()=>{
+
+        setTimeLeft(prev=>{
+            if(prev<=1){
+                clearInterval(intervalid);
+                return 0;
+            }
+           return prev-1;
+        });
+      
+    },1000)
+
+  return ()=> clearInterval(intervalid)
+
     }, []);
+
+
+
+
+    // function SettOffer(){
+
+    //     const now = new Date();
+    //     const today= new Date(now.setHours(1,1,0,0));
+
+
+    //     setTimeout(()=>{
+    //          startCountDown();
+    //     },today-Date.now());
+
+    // } 
+
+    //   const startCountDown= function(){
+    //         let  timeRemaining = 300;
+    //     const intervel=setInterval(()=>{
+
+    //         if(timeRemaining<=0){
+    //             setTimeLeft(0);
+    //             clearInterval(intervel);
+    //         }else{
+    //             setTimeLeft(timeRemaining);
+    //             timeRemaining--;
+    //         }
+                   
+
+    //     },1000);
+    //   }
+
 
     function handleAddToCart(pro) {
         console.log(pro)
@@ -98,10 +188,33 @@ export function SectionComponent({ addToCart }) {
                     ))
                 }
             </div>
+
+
+                  <article className="border bg-light p-2">
+                        <div>
+                            <div>
+                                 <h1 className="text-center p-2 text-decoration-underline">DASARA OFFER SALES</h1>
+                                 <marquee className="bg-black text-white">Dasara special </marquee>
+                            </div>
+                            <div className="d-flex justify-content-evenly p-3">
+                                <div>product details</div>
+                                <div><h3>OFFER ENDS-{formatTime(timeleft)}</h3></div>
+                            </div>
+                        </div>
+                 </article>
+
+
+
+
+
+
+
+
+
             <div>
                 <div className="d-flex justify-content-between p-4">
                     <div>Blog Posts & News</div>
-                    <div>VIEw ALL</div>
+                    <div>VIEW ALL</div>
                 </div>
             </div>
              <div className="border  border-1">
@@ -135,7 +248,8 @@ export function SectionComponent({ addToCart }) {
              </div>
              </div>
 
-
+                 
+                
 
 
         
@@ -171,6 +285,10 @@ export function SectionComponent({ addToCart }) {
  
 
              </div>
+
+
+                 
+
 
           <FooterComponent></FooterComponent>
           

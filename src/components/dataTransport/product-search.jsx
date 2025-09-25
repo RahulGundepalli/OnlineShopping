@@ -59,7 +59,7 @@ export function MainComponentt({addToCart}){
 
 
 
-
+// parent
 export function ProductSearchComponentt(){
 
 const[searchString,setSearchString] =useState('');
@@ -100,7 +100,7 @@ const[CartCount,setCartCount] = useState(0);
             <div>
                   <span className="fs-4">Shopping.</span>
             </div>
-
+        
            <div>
              <div className="input-group">
                 
@@ -109,14 +109,14 @@ const[CartCount,setCartCount] = useState(0);
 
             </div>
            </div>
-
+                                             
             <div>
                 <button className="bi bi-cart btn btn-warning position-relative">
                     <span className="bg-danger badge rounded rounded-circle position-absolute">{CartCount}</span>
                 </button>
             </div>
 
-
+        
 
           </header>
 

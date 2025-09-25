@@ -17,10 +17,13 @@ const[cookies,setCookie,removeCookie] = useCookies(['userName']);
       axios.get('http://127.0.0.1:5231/get-users')
       .then(response=>{
         let result = response.data.find((item)=>item.userName===user.userName)
+        console.log(user.userName);
+     
         if(result){
           if(result.password===user.password){
             
             setCookie('userName',user.userName);
+              console.log(item.userName);
             navigate('/')
           }
           else{

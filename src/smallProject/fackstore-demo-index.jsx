@@ -13,21 +13,17 @@ export function FakestoreIndex(){
             <header className="text-center border mt-2 p-2 border-1">
                 <h1>Shopping.</h1>
            </header>
-
-
-           <section>
+           
+            <section>
                 <Routes>
                   <Route path="/" element={<FakestoreHome />} />
                     <Route path="products/:category" element={<FakestoreProducts/>}>
-
-                               <Route path="details/:id" element={<FakestoreDetails/>}></Route>  
+                         <Route path="details/:id" element={<FakestoreDetails/>}></Route>  
                     </Route>
                              
                 </Routes>
-           </section>
-
-
-           <footer></footer>
+            </section>
+        
            </BrowserRouter>
         </div>
     )

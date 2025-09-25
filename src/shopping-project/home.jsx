@@ -152,7 +152,7 @@ export function HomeComponent({ cartCount,cartItems }) {
                             <div className=" ms-3 d-flex" style={{ fontSize: '12px' }}>
                                 <div className="border border-1 p-1 text-center" style={{ width: '50px' }}>CART</div>
                                 <button onClick={showCartItems} className="border  border-1 p-1 p" >
-                                   
+                                     
                                     {cartCount}
                                 </button>
                                

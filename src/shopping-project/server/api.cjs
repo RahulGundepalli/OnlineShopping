@@ -175,6 +175,55 @@ else {
 
 
 
+
+       
+
+       app.post('/user-register', (req, res) => {
+    const userReg = {
+        UserId: req.body.UserId,
+        UserName: req.body.UserName,
+        Email: req.body.Email,
+        Password: req.body.Password,
+        Mobile: req.body.Mobile,
+    };
+
+    mongoClient.connect('mongodb://127.0.0.1:27017')
+        .then(clientObj => {
+            const database = clientObj.db('shopping-project');
+            database.collection('logindetails').insertOne(userReg)
+                .then(result => {
+                    res.status(200).send({ message: "User registered successfully", userId: result.insertedId });
+                })
+                .catch(err => {
+                    res.status(500).send({ error: "Failed to register user", details: err });
+                });
+        });
+});
+
+
+app.post('/user-login', (req, res) => {
+    const { UserId, Password } = req.body;
+
+    mongoClient.connect('mongodb://127.0.0.1:27017')
+        .then(clientObj => {
+            const database = clientObj.db('shopping-project');
+
+            database.collection('logindetails')
+                .findOne({ UserId: UserId, Password: Password })
+                .then(user => {
+                    if (user) {
+                        res.status(200).send({ message: "Login successful", user: user });
+                    } else {
+                        res.status(401).send({ message: "Invalid UserId or Password" });
+                    }
+                })
+                .catch(err => {
+                    res.status(500).send({ error: "Login failed", details: err });
+                });
+        });
+});
+
+
     
         
 

@@ -1,11 +1,13 @@
+import axios from "axios";
 import { useFormik } from "formik";
+import { useNavigate } from "react-router-dom";
 import { string } from "yup";
 import * as yup from "yup";
 
 export function RegisterComponent(){
 
     
-
+   const navigate = useNavigate();
 
 
     const formik= useFormik({
@@ -28,8 +30,14 @@ export function RegisterComponent(){
       }),
       onSubmit:(data)=>{
         console.log(data);
-         alert("Are you sure?");
-          navigate('/');
+        //  alert("Are you sure?want register");
+        //   navigate('/');
+
+         axios.post("http://127.0.0.1:5231/user-register", data)
+           .then(response=>{
+                alert(response.data.message);
+                navigate('/login-page');
+            })
       }
 
     })
@@ -95,7 +103,6 @@ export function RegisterComponent(){
               <p className="mx-4"> Privacy Notice </p>
               <p>Help</p>
              </div>
-
                 <div className="text-center">
                   <p>© 1996–2025, Amazon.com, Inc. or its affiliates</p>
                 </div>
