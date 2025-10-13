@@ -9,7 +9,7 @@
     import { Card,CardActions,CardContent,CardMedia,Typography} from "@mui/material";
 
 
-    export function MenFashionJeans(){
+    export function MenFashionJeans({cartCount,cartItems,addToCart}){
 
 
         const SearchContext = createContext(null);
@@ -99,10 +99,10 @@
 
     }
         return(
-            <div className="container-fluid">
+            <div className="">
 
                 <div>
-                    <HomeComponent></HomeComponent>
+                    <HomeComponent cartCount={cartCount} cartItems={cartItems}></HomeComponent>
                 
                 </div>
                     <h1>Men Fashion</h1>
@@ -111,14 +111,14 @@
         
                     
 
-                    <div className="d-flex justify-content-around p-3 bg-dark" >
+                    <div className="d-flex justify-content-around menn p-3 bg-dark" >
                         {
                             menfashion.map((item,index)=>(
 
                                 <div className="" key={index}>
                                         <nav className="border" >
                                             <div className="btn">
-                                                <button onClick={()=> handleProductCategoryClick(item.categoryName)}  className="border chair btn btn-dark">{item.categoryName}</button>
+                                                <button onClick={()=> handleProductCategoryClick(item.categoryName)}  className="border chair btn btn-dark"><b>{item.categoryName}</b></button>
                                             </div>
                                         </nav>      
                                 </div>
@@ -130,33 +130,15 @@
                     </div>
 
                         
-                        <div className="d-flex p-3 justify-content-between">
+                        <div className="d-flex p-3  zean-container justify-content-between">
                             {
 
                             zeans.map((zean,count)=>(
-                            //    <div className="d-flex ">
-                            //      <div key={count} className="card">
-                            //        <div className="card-header">
-                            //             <img src={zean.CategoryImage} width={250} height={300} alt="" />
-                            //        </div>
+                           
 
-                            //        <div className="card-body">
-                            //              <h5>{zean.CategoryTitle}</h5>
-                            //               <p>{zean.CategoryDescription}</p>
-                            //        </div>
-
-
-                            //        <div className="card-footer text-center">
-                            //         <button onClick={()=>ShowProductClick(zean)} className="btn btn-warning w-100 cursor-pointer">Show</button>
-
-                            //        </div>
-                                
-                            //     </div>
-                            //    </div>
-
-                                <div className="d-flex">
-                                     <Card  sx={{ maxWidth: 345 }}>
-                                      <CardMedia sx={{ height: 300 }} className="inner-banner" loading="lazy" image={zean.CategoryImage} alt="no bird" title="bird-title" />
+                                <div  key={count} className="d-flex zean">
+                                     <Card className="Card"sx={{ maxWidth: 345 }}>
+                                      <CardMedia sx={{ height: 300 }} className="inner-banner CardMedia" loading="lazy" image={zean.CategoryImage} alt="no bird" title="bird-title" />
                                       <CardContent>
                                         <Typography gutterBottom variant="h5" component="div">{zean.CategoryTitle}</Typography>
                                         <Typography className="card-text two-line-truncate" variant="body2" sx={{ color: 'text.secondary' }}>
@@ -165,7 +147,7 @@
                                       </CardContent>
                                       <CardActions className="d-flex justify-content-center">
                                           
-                                         <button className="btn btn-dark w-100" onClick={()=> ShowProductClick(zean)}>SHOW ALL</button>
+                                         <button className="btn btn-dark w-100" onClick={()=> ShowProductClick(zean)}>show</button>
                                       </CardActions>
                                    </Card>
                                 </div>

@@ -41,15 +41,20 @@ export function MenFashionTshirts(){
       
     }
 
+
+    function handleBack(){
+      navigate(`/men-fashion`)
+    }
+
     return(
         <div className="container-fluid">
            
               <div>
                  <HomeComponent></HomeComponent>
 
-                  <h1>Men-fashion T-shirts</h1>
+                  <h1>Men-fashion T-shirts- <button className="btn btn-warning" onClick={handleBack}>Back</button></h1>
 
-                 <div className="d-flex justify-content-center">
+                 <div className="d-flex justify-content-center zean-container">
 
                      {
                         tshirts.map((item,index)=>(

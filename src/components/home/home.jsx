@@ -1,6 +1,6 @@
 import "./home.css";
 import Login from "../login/login";
-export function Home(){
+export function     Home(){
     
     var title = prompt("Plese enter title");
 

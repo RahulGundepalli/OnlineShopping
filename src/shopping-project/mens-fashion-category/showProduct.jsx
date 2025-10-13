@@ -1,13 +1,15 @@
 import axios from "axios"
 import { useEffect, useState } from "react"
-import { useParams } from "react-router-dom"
+import { useNavigate, useParams } from "react-router-dom"
 import { FooterComponent } from "../footer";
 import '../../shopping-project/style.css'
 // import { NavBarComponent } from "../navbarComponent";
 import { HomeComponent } from "../home";
+import { useCookies } from "react-cookie";
+import { useAuthCheck } from "./useAuthCheck";
 
 
-export function ShowProduct({addToCart}){
+export function ShowProduct({addToCart,cartItems,cartCount}){
     console.log("addToCart prop:", addToCart);
 
     const[productdetails,setProductDetails] = useState({ productId: '', images:[], CategoryTitle: '', categoryName: '', brand: '',price:'',rating:'', CategoryImage:'',CategoryDescription:''})
@@ -15,6 +17,9 @@ export function ShowProduct({addToCart}){
    const[prevSrc,setPrevSrc] = useState('/images/cloth-1.jpg');
 
 const { category, productId } = useParams();
+const navigate = useNavigate();
+const[cookies] = useCookies(['userName']);
+const{checkAuthAndProceed} = useAuthCheck();
 
 useEffect(() => {
   if (!category || !productId) return;
@@ -36,26 +41,51 @@ useEffect(() => {
 
 
   function handleAddToCart(pro) {
+
+     if(!checkAuthAndProceed()) return; 
+        
         console.log(pro)
         alert("Cart added Succesfully");
-        addToCart(pro);
+          const cartProduct = {
+            id: pro.productId,
+            title: pro.CategoryTitle,
+            price: pro.price,
+            image: pro.CategoryImage,
+            category: pro.categoryName,
+            rating: pro.rating,
+            // Add any other properties your cart expects
+        };
+        addToCart(cartProduct);
+    }
+
+
+    function handleGoback(img){
+      navigate(`/men-fashion`)
+      //  var category= img.CategoryTitle.toLowerCase()==="men-fashioonCloth"
+
+      // if(category){
+      //    navigate(`/${category}`);
+      // }
+      // else{
+      //   return error;
+      // }
     }
 
 
     return(
-        <div className="container-fluid">
+        <div className="">
 
 
                    {/* <NavBarComponent></NavBarComponent> */}
 
-                   <HomeComponent/>
+                   <HomeComponent cartCount={cartCount}  cartItems={cartItems} />
 
 
                {/*----------------  */}
 
-               <h1>Showing Products </h1>
+               <h1>Showing Products - <button className="btn btn-warning" onClick={()=> handleGoback(productdetails)}>back</button> </h1>
 
- <div className="container-fluid p-2" >
+ <div className="p-2 layout-design-1" >
      
       <div className="row">
    
@@ -72,7 +102,7 @@ useEffect(() => {
               </div>
             
             
-              <div className="col-10 text-center">
+              <div className="col-10 text-center layout-design-2">
                   <img src={productdetails.CategoryImage} width={450} className="border border-2 mx-2" height={500} alt={productdetails.CategoryTitle} />  
               </div>
           </div>
@@ -87,8 +117,7 @@ useEffect(() => {
               <p><b>Discription:</b><span>{productdetails.CategoryDescription}</span></p> 
      
               <div>
-                <button className="btn btn-warning " onClick={() => {  console.log("Add to Cart button clicked");  addToCart(productdetails)}}>Add to Cart</button>
-                <button className="btn btn-outline-danger mx-2">Buy Now</button>
+                <button className="btn btn-warning " onClick={()=>handleAddToCart(productdetails)}>Add to Cart</button>
               </div>
 
              <p className="my-2">Lorem ipsum dolor sit amet consectetur adipisicing elit. Aliquam obcaecati ipsa fuga. Dignissimos quos, iste amet consequuntur, ullam repellat in eveniet labore at quae veritatis ducimus eligendi. Aliquid quod molestias deserunt minima expedita commodi obcaecati perferendis alias quae quam in atque autem, dolorem, a culpa unde aspernatur iure aperiam, repudiandae dignissimos libero nostrum porro praesentium. Quis odit ad dolorem quas minima dicta, culpa pariatur ab sit! Ipsum corrupti facere maxime error exercitationem quod cupiditate vero vel pariatur corporis, earum fugiat veniam quibusdam ad accusamus recusandae consequuntur architecto mollitia eligendi, praesentium dolor voluptate veritatis facilis! Harum voluptates eius pariatur animi ut.</p>

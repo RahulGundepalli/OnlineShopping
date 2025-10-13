@@ -32,6 +32,12 @@ const[cartItem,setCartItem] = useState([])
     setCartItem(cartItem=>[...cartItem,product]);
 
 
+     
+  }
+
+  function handleRemoveFromCart(indexToRemove){
+
+    setCartItem(newCart=> newCart.filter((item,index)=> index!==indexToRemove));
 
   }
     return(
@@ -43,7 +49,9 @@ const[cartItem,setCartItem] = useState([])
 
                     <header  style={{ backgroundSize: "100% auto" }} className="">
                         <Routes>
-                            <Route path="/" element={ <> <HomeComponent cartCount={cartItem.length} cartItems={cartItem} /><SectionComponent addToCart={handleAddToCart} /></>}></Route>
+                            <Route path="/" element={ <> <HomeComponent cartCount={cartItem.length} cartItems={cartItem} />
+                                   <SectionComponent addToCart={handleAddToCart} /></>}>
+                            </Route>
                         </Routes>
                     </header>
 
@@ -52,12 +60,14 @@ const[cartItem,setCartItem] = useState([])
                           
                             {/* <Route path="/" element={<SectionComponent addToCart={handleAddToCart}/>}></Route> */}
                             {/* <Route path="/Men-fashion"element={<MenFashionJeans/>}></Route> */}
+
+                            <Route path="/search/:query" element={<SearchResult/>}></Route>
                             <Route path="/kids-fashion" element={<KidsFashion/>}></Route>
-                            <Route path="/women-fashion" element={<WomenFashion/>}></Route>
+                            <Route path="/women-fashion"  element={<WomenFashion/>}></Route>
                            
-                            <Route path="/men-fashion" element={<MenFashionJeans />} ></Route>
+                            <Route path="/men-fashion" element={<MenFashionJeans cartItems={cartItem} cartCount={cartItem.length } addToCart={handleAddToCart}/>} ></Route>
                         
-                            <Route path="/men-fashioonCloth" element={<MenFashionCloths/>}></Route>
+                            <Route path="/men-fashioonCloth" element={<MenFashionCloths cartItems={cartItem} cartCount={cartItem.length}/>}></Route>
                             <Route path="/men-fashionTshirts" element={<MenFashionTshirts/>}></Route>
                         
                             {/* <Route path="/product/:category/:productId" element={<CategoryProduct/>}></Route> */}
@@ -65,10 +75,10 @@ const[cartItem,setCartItem] = useState([])
                              <Route path="/register-page" element={<RegisterComponent/>}></Route>
                              {/* <Route path="/get-menfashion-zeeans-product-view" element={<MenFashionJeans/>}></Route> */}
 
-                             <Route path="/cart-item-list"  element={<ShowCartList/>}></Route>
+                             <Route path="/cart-item-list"  element={<ShowCartList cartItems={cartItem} handleRemove={handleRemoveFromCart}/>}></Route>
 
-                             <Route path="/search-result" element={<SearchResult/>}></Route>
-                             <Route path="/product/:category/:productId"  element={<ShowProduct addToCart={handleAddToCart} />} />
+                             <Route path="/search-result" element={<SearchResult  />}></Route>
+                             <Route path="/product/:category/:productId"  element={<ShowProduct addToCart={handleAddToCart} cartCount={cartItem.length} cartItems={cartItem} />} />
                          </Routes>
 
                          

@@ -1,11 +1,15 @@
 import axios from "axios"
 import { HomeComponent } from "./home";
-import { useEffect, useState,useRef } from "react";
+import React, { useEffect, useState,useRef } from "react";
 import {Card,CardActions,CardContent, CardMedia,  Button, Typography} from "@mui/material";
 import bird from '../shopping-project/images/bird-1.jpeg'
 import {  useNavigate } from "react-router-dom";
 import { FooterComponent } from "./footer";
+import { useCookies } from "react-cookie";
+import { useAuthCheck } from "./mens-fashion-category/useAuthCheck";
 
+
+// const FooterComponent = React.lazy(() => import("./footer").then(module=>({default:module.FooterComponent})))
 
 function formatTime(seconds) {
   const h = Math.floor(seconds / 3600);
@@ -19,13 +23,17 @@ function formatTime(seconds) {
 
 export function SectionComponent({ addToCart }) {
 
-    const [products, setProducts] = useState([{ id: '', title: '', category: '', image: '' }]);
+    const [products, setProducts] = useState([{ id: '', title: '', category: '', image: '' ,rating:{rate:0}}]);
     const[newproduct,setNewProduct] = useState([{category_id:0,category_Name:'',discription:'',image:''}]);
     const[homelayout,setHomelayout] = useState([{productId:'',image:'',name:''}]);
     const[timeleft,setTimeLeft] = useState(0);
     const intervalRef = useRef(null);
+    const [cookies] = useCookies(['userName']);
+
+    const {checkAuthAndProceed } = useAuthCheck();
 
     const navigate = useNavigate();
+
 
 
     
@@ -37,7 +45,7 @@ export function SectionComponent({ addToCart }) {
         .then(response=>{
             setNewProduct(response.data);
             console.log(response.data);
-            console.log(newproduct.category_Name);
+            // console.log(newproduct.category_Name);   
             
         })
     }
@@ -133,6 +141,10 @@ export function SectionComponent({ addToCart }) {
 
 
     function handleAddToCart(pro) {
+
+         if (!checkAuthAndProceed()) return;
+
+
         console.log(pro)
         alert("Cart added Succesfully");
         addToCart(pro);
@@ -156,29 +168,111 @@ export function SectionComponent({ addToCart }) {
 
 
     return (
-        <div className="container-fluid p-3">
+        <div className=" p-3">
 
-            <div className="d-flex justify-content-between fs-6">
+
+                     <div className="border  border-1">
+              <div className="row p-5 bg-light categories">
+                  {
+                    newproduct.map((item,index)=>(
+                        <div key={item.category_id} className="col-4">
+                               <div className="">
+                                   <Card  sx={{ maxWidth: 345 }} className="cardd">
+                                      <CardMedia sx={{ height: 200 }} className="inner-banner imgage" loading="lazy" image={item.image} alt="no bird" title="bird-title" />
+                                      <CardContent>
+                                        <Typography gutterBottom variant="h5" component="div">{item.category_Name}</Typography>
+                                        <Typography className="card-text two-line-truncate" variant="body2" sx={{ color: 'text.secondary' }}>
+                                              {item.discription}
+                                        </Typography>
+                                      </CardContent>
+                                      <CardActions className="d-flex justify-content-center">
+                                          {/* <Button size="small">Share</Button> */}
+                                         <button className="btn btn-dark w-100" onClick={()=> handleShowClick(item.category_Name)}>show</button>
+                                      </CardActions>
+                                   </Card>  
+                               </div>
+                        </div>
+                    ))
+                  }
+
+
+
+          
+
+             </div>
+             </div>
+
+             {/* ======================================================================= */}
+
+
+
+
+
+                <div>
+                
+                </div>
+
+        
+
+
+
+
+
+
+
+
+            {/* ============================================================= */}
+
+            <div className="d-flex justify-content-between featuredProduct fs-6">
                 <div className="fs-1 font-monospace">Featured Products</div>
                 <div className="d-flex">
                     <div><button className="btn btn-outline-danger">BEST SELLERS</button></div>
                     <div className="mx-4"><button className="btn btn-outline-primary">NEW ARRIVALS</button></div>
                 </div>
             </div>
-            <div className="card-container w-100 p-5">
+            <div className="card-container hhh w-100 p-5">
                 {
                     products.map((item, index) => (
-                        <div key={index} className="card" style={{ width: '400px' }} >
-                            <div className="text-center p-3 effect">
-                                <img src={item.image} alt="" className="text-center" width={"200px"} height={'150px'} />
+                        <div key={item.id} className="card c" style={{ width: '400px' }} >
+                            {/* <div className="text-center p-3 effect">
+                              
+                            </div> */}
+                            <div className="card-header text-center p-3">
+                                 <img src={item.image} alt="item.id" loading="lazy" className="text-center" width={"200px"} height={'150px'} />
+
+                               
                             </div>
-                            <div className="card-header">
-                                <p className="card-title text-truncate text-center" style={{ height: '80px' }}>{item.title}</p>
+                            <div className="card-body ">
+
+                                 <div className="d-flex justify-content-between">
+
+                                 <div>
+                                    
+                                    <b>
+                                         <span>&#8377;</span>
+                                        {item.price}</b></div>
+                                <div> 
+                                     <b>{item.rating.rate}</b>
+                                    <span className="bi bi-star-fill text-success mx-1"></span>
+                                </div>
+                                
+                               </div>
+
+
+
+                                <div className="d-flex justify-content-between">
+ <p className="card-title text-truncate text-center" style={{ height: '80px' }}>{item.title}</p>
+                               
+                                </div>
+                                
+
+
+
+                             
+                              
+                               
                             </div>
-                            <div className="card-body d-flex justify-content-between">
-                                {/* <div>{IndexComponent}  </div> */}
-                                <div></div>
-                            </div>
+
                             <div className="card-footer">
                             </div>
                             <button onClick={() => handleAddToCart(item)} className="btn btn-warning w-100 p-2">
@@ -190,7 +284,7 @@ export function SectionComponent({ addToCart }) {
             </div>
 
 
-                  <article className="border bg-light p-2">
+                  <article className="border bg-light p-2 offer">
                         <div>
                             <div>
                                  <h1 className="text-center p-2 text-decoration-underline">DASARA OFFER SALES</h1>
@@ -217,36 +311,7 @@ export function SectionComponent({ addToCart }) {
                     <div>VIEW ALL</div>
                 </div>
             </div>
-             <div className="border  border-1">
-              <div className="row p-5 bg-light">
-                  {
-                    newproduct.map((item,index)=>(
-                        <div key={item.category_id} className="col-4">
-                               <div className="">
-                                   <Card  sx={{ maxWidth: 345 }}>
-                                      <CardMedia sx={{ height: 200 }} className="inner-banner" loading="lazy" image={item.image} alt="no bird" title="bird-title" />
-                                      <CardContent>
-                                        <Typography gutterBottom variant="h5" component="div">{item.category_Name}</Typography>
-                                        <Typography className="card-text two-line-truncate" variant="body2" sx={{ color: 'text.secondary' }}>
-                                              {item.discription}
-                                        </Typography>
-                                      </CardContent>
-                                      <CardActions className="d-flex justify-content-center">
-                                          {/* <Button size="small">Share</Button> */}
-                                         <button className="btn btn-dark w-100" onClick={()=> handleShowClick(item.category_Name)}>SHOW ALL</button>
-                                      </CardActions>
-                                   </Card>
-                               </div>
-                        </div>
-                    ))
-                  }
-
-
-
-          
-
-             </div>
-             </div>
+            
 
                  
                 
@@ -254,7 +319,7 @@ export function SectionComponent({ addToCart }) {
 
         
                       
- <div className="bg-secondary banners p-5 w-100">
+ <div className="bg-secondary banners p-5 w-100 desin">
  <div className="container">
   <div className="row gx-3">
    
@@ -287,9 +352,13 @@ export function SectionComponent({ addToCart }) {
              </div>
 
 
-                 
+                 {/* <ErrorBoundary FallbackComponent={ErrorFallback} onReset={()=>{}}>
+                       <Suspense fallback={<div><h1>Loading...</h1></div>}>
+                           <FooterComponent/>
+                        </Suspense> 
+                 </ErrorBoundary> */}
 
-
+       
           <FooterComponent></FooterComponent>
           
         </div>

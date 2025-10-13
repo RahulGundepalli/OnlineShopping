@@ -1,5 +1,11 @@
 export function FooterComponent(){
 
+    // if(FooterComponent>0){
+    //  return new Error("Footer Errror came");
+    //  ;
+     
+    // }
+
     return(
 
         <div className="container-fluid bg-dark w-100 h-75" >

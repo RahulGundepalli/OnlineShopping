@@ -1,7 +1,15 @@
     const express = require("express");
     const cors = require("cors");
-const { data } = require("react-router-dom");
     const mongoClient = require("mongodb").MongoClient;
+
+    // // sent msg to email:
+
+       const nodemailer = require("nodemailer");
+       const crypto = require("crypto");
+
+      
+
+
 
     const app = express();
     app.use(cors());
@@ -10,6 +18,210 @@ const { data } = require("react-router-dom");
 
 
 
+
+
+
+
+
+const mongoUrl = "mongodb://127.0.0.1:27017";
+const dbName = "shopping-project";
+
+
+
+// ================================================================
+
+
+
+
+// Email transporter configuration
+const transporter = nodemailer.createTransport({
+  service: "gmail",
+  auth: {
+    user: "rahulrock950518@gmail.com", // Replace with your email
+    pass: "dwhlfvdkrcqugpey",    // Replace with your app password
+  },
+});
+
+
+// Test email connection
+// transporter.verify(function (error, success) {
+//   if (error) {
+//     console.log(" Email transporter error:", error);
+//   } else {
+//     console.log(" Email transporter is ready to send messages");
+//   }
+// });
+
+// FORGOT PASSWORD - Send OTP to email
+app.post("/forgot-password", (req, res) => {
+  const { email } = req.body;
+
+  if (!email) {
+    res.status(400).send({ message: "Email is required" });
+    return;
+  }
+
+  mongoClient.connect("mongodb://127.0.0.1:27017")
+    .then(clientObj => {
+      const db = clientObj.db("shopping-project");
+
+      db.collection("logindetails").findOne({ Email: email }).then(user => {
+        if (!user) {
+          res.status(404).send({ message: "Email not registered" });
+          return;
+        }
+
+        const otp = Math.floor(100000 + Math.random() * 900000).toString();
+        const expiresAt = Date.now() + 10 * 60 * 1000;
+
+        db.collection("passwordReset").updateOne(
+          { email: email },
+          { $set: { otp:otp, expiresAt:expiresAt, userId: user.UserId } },
+          { upsert: true }
+        ).then(() => {
+
+          const mailOptions = {
+            from: "rahulrock950518@gmail.com",
+            to: email,
+            subject: "Password Reset OTP - OnlineShopping",
+            html: `
+              <div style="font-family: Arial; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #ddd; border-radius: 10px;">
+                <h2 style="color:#333;text-align:center;">Password Reset Request</h2>
+                <p>Hello ${user.UserName},</p>
+                <p>Your OTP is:</p>
+                <h1 style="text-align:center; color:#ff6b00; letter-spacing: 5px;">${otp}</h1>
+                <p>This OTP expires in 10 minutes.</p>
+              </div>
+            `
+          };
+
+          transporter.sendMail(mailOptions).then(() => {
+            console.log(`OTP sent to ${email}: ${otp}`);
+            res.send({ success: true, message: "OTP sent to your email address" });
+          }).catch(err => {
+            console.error("Email error:", err);
+            res.status(500).send({ message: "Failed to send email" });
+          });
+
+        });
+      });
+    })
+    .catch(err => {
+      console.error("Error in forgot-password:", err);
+      res.status(500).send({ message: "Server error" });
+    });
+});
+
+
+
+
+
+
+
+// VERIFY OTP
+app.post("/verify-reset-otp", (req, res) => {
+  const { email, otp } = req.body;
+
+  if (!email || !otp) {
+    res.status(400).send({ message: "Email and OTP are required" });
+    return;
+  }
+
+  mongoClient.connect("mongodb://127.0.0.1:27017")
+    .then(clientObj => {
+      const db = clientObj.db("shopping-project");
+
+      db.collection("passwordReset").findOne({ email: email }).then(record => {
+        if (!record) {
+          res.status(400).send({ message: "OTP not found or expired" });
+          return;
+        }
+
+        if (record.otp !== otp) {
+          res.status(400).send({ message: "Invalid OTP" });
+          return;
+        }
+
+        if (Date.now() > record.expiresAt) {
+          db.collection("passwordReset").deleteOne({ email: email });
+          res.status(400).send({ message: "OTP has expired" });
+          return;
+        }
+
+        res.send({ message: "OTP verified successfully" });
+      });
+    })
+    .catch(err => {
+      console.error("Error in verify-reset-otp:", err);
+      res.status(500).send({ message: "Server error" });
+    });
+});
+
+
+// RESET PASSWORD
+app.post("/reset-password", (req, res) => {
+  const { email, otp, newPassword } = req.body;
+
+  if (!email || !otp || !newPassword) {
+    res.status(400).send({ message: "All fields are required" });
+    return;
+  }
+
+  if (newPassword.length < 6) {
+    res.status(400).send({ message: "Password must be at least 6 characters" });
+    return;
+  }
+
+  mongoClient.connect("mongodb://127.0.0.1:27017")
+    .then(clientObj => {
+      const db = clientObj.db("shopping-project");
+
+      db.collection("passwordReset").findOne({ email: email }).then(record => {
+        if (!record) {
+          res.status(400).send({ message: "OTP not found or expired" });
+          return;
+        }
+
+        if (record.otp !== otp) {
+          res.status(400).send({ message: "Invalid OTP" });
+          return;
+        }
+
+        if (Date.now() > record.expiresAt) {
+          db.collection("passwordReset").deleteOne({ email: email });
+          res.status(400).send({ message: "OTP has expired" });
+          return;
+        }
+
+        db.collection("logindetails").updateOne(
+          { Email: email },
+          { $set: { Password: newPassword } }
+        ).then(result => {
+          if (result.modifiedCount === 0) {
+            res.status(404).send({ message: "User not found" });
+            return;
+          }
+
+          db.collection("passwordReset").deleteOne({ email: email });
+          res.send({ message: "Password reset successfully" });
+        });
+      });
+    })
+    .catch(err => {
+      console.error("Error in reset-password:", err);
+      res.status(500).send({ message: "Server error" });
+    });
+});
+
+
+
+
+
+
+
+
+
+// ======================================================================
     app.get("/get-products",(req,res)=>{
 
         mongoClient.connect("mongodb://127.0.0.1:27017").then(clientObj=>{
@@ -100,7 +312,6 @@ app.get("/get-menfashion-jeans-product-view",(req,res)=>{
 app.get("/get-product-details/:category/:productId", (req, res) => {
     const { category, productId } = req.params;
     const pid = parseInt(productId);  // assuming productId is a number
-
     let collectionName = "";
    if (category === "zeans") {
     collectionName = "menfashZeens";
@@ -165,8 +376,7 @@ else {
 
             mongoClient.connect('mongodb://127.0.0.1:27017').then(clientObj=>{
                 var database = clientObj.db('shopping-project');
-                database.collection('allCategories').find({}).toArray(document=>{
-
+                database.collection('allCategories').find({}).toArray().then(document=>{
                     res.send(document);
                     res.end();
                 })
@@ -202,14 +412,14 @@ else {
 
 
 app.post('/user-login', (req, res) => {
-    const { UserId, Password } = req.body;
+    const { Email, Password } = req.body;
 
     mongoClient.connect('mongodb://127.0.0.1:27017')
         .then(clientObj => {
             const database = clientObj.db('shopping-project');
 
             database.collection('logindetails')
-                .findOne({ UserId: UserId, Password: Password })
+                .findOne({ Email: Email, Password: Password })
                 .then(user => {
                     if (user) {
                         res.status(200).send({ message: "Login successful", user: user });
@@ -225,6 +435,37 @@ app.post('/user-login', (req, res) => {
 
 
     
+
+
+
+   app.get("/filterProducts",(req,res)=>{
+
+    const {q} = req.query;
+
+    mongoClient.connect("mongodb://127.0.0.1:27017").then(clientObj=>{
+
+        const database = clientObj.db("shopping-project");
+        database.collection("searchAllProducts").find({
+                                                     $or:[
+                                                        {title:{$regex:q,$options:"i"}},
+                                                        {brand:{$regex:q,$options:"i"}},
+                                                        {category: { $regex: q, $options: "i" }},
+                                                        { tags: { $regex: q, $options: "i" } }
+                                                     ]
+        }).toArray().then(document=>{
+            res.send(document);
+            res.end();
+        })
+
+    })
+
+
+
+   })
+
+
+
+
         
 
     app.listen(5231);

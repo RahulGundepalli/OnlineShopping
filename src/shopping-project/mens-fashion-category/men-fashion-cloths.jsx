@@ -7,7 +7,7 @@ import '../../shopping-project/style.css';
 import { NavBarComponent } from "../navbarComponent";
 import { Card,CardActions,CardContent,CardMedia,Typography   } from "@mui/material";
 
-export function MenFashionCloths(){
+export function MenFashionCloths({cartItems,cartCount}){
 
     const navigate = useNavigate('');
     const[mencloths,setMenCloths] = useState([{ productId: '', CategoryTitle: '', categoryName: '', brand: '',price:'',rating:'', CategoryImage:'',CategoryDescription:''}])
@@ -25,21 +25,38 @@ export function MenFashionCloths(){
     },[]);
 
     function ShowProductClick(item) {
-  navigate(`/product/cloths/${item.productId}`);
+
+         console.log("ShowProductClick item:", item);
+
+         if(!item.productId){
+             console.warn("productId missing, cannot navigate");
+         }
+         else{
+             navigate(`/product/cloths/${item.productId}`);
+         }
+
+         
+
+  
 
 }
 
+function handleBack(){
+            navigate(`/men-fashion`)
+         }
+
 
     return(
-        <div className="container-fluid">
+        <div className="">
 
               <div>
-                <NavBarComponent/>
+                {/* <NavBarComponent/> */}
+                <HomeComponent cartItems={cartItems} cartCount={cartCount} />
              </div>
 
-           <h1>Mens Clothing</h1>
+           <h1>Mens Clothing - <button onClick={handleBack} className="btn btn-warning">Back</button></h1>
 
-<div className="d-flex justify-align-content-center p-3">
+<div className="d-flex justify-align-content-center p-3 zean-container">
     
     {
         mencloths.map((item,index)=>(
@@ -65,8 +82,8 @@ export function MenFashionCloths(){
             // </div>
 
 
-            <div className="d-flex">
-                <Card  sx={{ maxWidth: 345 }}>
+            <div className="d-flex ">
+                <Card key={index} sx={{ maxWidth: 345 }}>
                                       <CardMedia sx={{ height: 300 }} className="inner-banner" loading="lazy" image={item.CategoryImage} alt="no bird" title="bird-title" />
                                       <CardContent>
                                         <Typography gutterBottom variant="div" component="div"> {item.CategoryDescription}</Typography>
@@ -81,7 +98,7 @@ export function MenFashionCloths(){
                                       </CardContent>
                                       <CardActions className="d-flex justify-content-center">
                                           
-                                         <button className="btn btn-dark w-100" onClick={()=> ShowProductClick(item)}>SHOW ALL</button>
+                                         <button className="btn btn-dark w-100" onClick={(e)=>{e.preventDefault(); ShowProductClick(item)}}>SHOW ALL</button>
                                       </CardActions>
                                    </Card>
         </div>

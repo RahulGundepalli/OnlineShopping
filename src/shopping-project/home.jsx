@@ -9,6 +9,7 @@ import img2 from "../shopping-project/images/background-2.jpg";
 import img3 from "../shopping-project/images/header-image.webp";
 import { useCookies } from "react-cookie";
 import { SearchResult } from "./searchResult/searchresult";
+import axios from "axios";
 // import { SearchResult } from "./searchResult/searchresult";
 
 export const SearchContext = createContext(null)
@@ -20,30 +21,37 @@ export function HomeComponent({ cartCount,cartItems }) {
     const [age, selectAge] = useState('')
     const navigate = useNavigate();
     const[searchString,setsearchString] = useState('');
-    const[contextValue,setContextvalue] = useState('jewelery');
+    // const[contextValue,setContextvalue] = useState('jewelery');
+    
+    
+    const[searching,setSeraching] = useState("");
+    const[searchproduct,setSearchProduct] = useState([]);
+    const[theme,setTheme]=useState("");
+
+    const [isLoading, setIsLoading] = useState(false);
+
 
 
     useEffect(()=>{
-        if(cookies['userName']===undefined){
-            navigate('/');
-        }
-        else{
-            // navigate('/');
-        }
+        // if(cookies['userName']===undefined){
+        //     navigate('/');
+        // }
+        // else{
+        //     // navigate('/');
+        // }
     },[])
 
 
-    const handleChange = (event) => {
+    // const handleChange = (event) => {
 
-        selectAge(event.target.value);
+    //     selectAge(event.target.value);
 
-    };
+    // };
 
-//     function handleSelectClick(){
-// // NavBarComponent
-        
-//     }
-
+const contextValue = {
+    products: searchproduct,
+    setSearchProduct
+  };
 
 
     function handleLoginClick(){
@@ -61,16 +69,57 @@ export function HomeComponent({ cartCount,cartItems }) {
 
 
 
-    function handleSearchChange(e){
-              setsearchString(e.target.value);
-              console.log(e.target.value);
-    }
+    // function handleSearchChange(e){
+    //           setsearchString(e.target.value);
+    //           console.log(e.target.value);
+    // }
 
     function handleSearchClick(){
-        // contextValue(search);
-        // confirm(e.target.value)
-        //   navigate('/search-result');
-        setContextvalue(searchString);
+        // // contextValue(search);
+        // // confirm(e.target.value);
+        // //   navigate('/search-result');
+        // setContextvalue(searchString);
+        // if(searchString.trim()!==""){
+        //      navigate(`/search/${searching}`);
+        // }
+
+         if(!searching.trim()) return;
+
+         setIsLoading(true);
+         setSearchProduct([]);
+        
+       
+        const contextValue = {
+    products: searchproduct,
+    setSearchProduct,
+   isLoading: isLoading,
+   setIsLoading:setIsLoading
+  
+};
+
+       setTimeout(()=>{
+
+         axios.get(`http://127.0.0.1:5231/filterProducts?q=${searching}`)
+
+        .then(response=>{
+    
+                
+                     
+                    
+                            setSearchProduct(response.data);
+                            setIsLoading(false);
+                  
+
+
+            console.log(searchproduct)
+        }).catch(err =>{
+            console.error(err);
+            setIsLoading(false);
+            
+        })
+
+       },2000);
+
 
     }
 
@@ -82,10 +131,38 @@ export function HomeComponent({ cartCount,cartItems }) {
 
     }
 
+    function handleSelectChange(e){
+        
+        //   console.log(e.target.value);
+        const val = e.target.value;
+         document.body.classList.remove("theme-black", "theme-white");
+
+           if(val==="Black"){
+
+           
+               document.body.classList.add("theme-black");
+                     setTheme("black")
+            //    document.getElementsByClassName.add
+            // console.log(val);
+           }
+
+           else if(val==="White"){
+              document.body.classList.add("theme-white");
+           
+            // console.log(val);
+             setTheme("white");
+           }
+
+           else{
+            setTheme("")
+           }
+    }
+
+
     return (
 
         <header>
- <div className="d-flex justify-content-between navs p-3 container-fluid ">
+ <div className="d-flex justify-content-between w-100 navs p-3  ">
                     <div>
                         <div>
                             <select className="ms-1 my-custom-select vendor"    >
@@ -101,10 +178,10 @@ export function HomeComponent({ cartCount,cartItems }) {
                             </select>
 
 
-                            <select className="ms-1 my-custom-select vendor">
-                                <option className="">DOCS</option>
-                                <option className="">Classic</option>
-                                <option className="">Carousel</option>
+                            <select className="ms-1 my-custom-select vendor" onChange={handleSelectChange}>
+                                <option className="">THEME</option>
+                                <option className="">Black</option>
+                                <option className="">White</option>
                             </select>
 
 
@@ -112,6 +189,9 @@ export function HomeComponent({ cartCount,cartItems }) {
                            
                           
                         </div>
+
+
+                        {/* <h2 className="text-white">OnlineShopping.</h2> */}
 
 
 
@@ -122,14 +202,14 @@ export function HomeComponent({ cartCount,cartItems }) {
                         <h3>VENDOR</h3>
                     </div>
 
-                        <div className="d-flex justify-content-center align-items-center ">
-                              <div className="input-group">
-                                 <input type="text" placeholder="Search..." onChange={handleSearchChange} className="form-control" />
-                                 <button className="btn-group" onClick={handleSearchClick}>Search</button>
+                        <div className="d-flex justify-content-center  align-items-center ">
+                              <div className="input-group jack">
+                                 <input type="text" value={searching} placeholder="Search..." onChange={e => setSeraching(e.target.value) } className="form-control ask" />
+                                 <button className="btn-group btn ask btn-warning" onClick={handleSearchClick}>Search</button>
                               </div>
                         </div>
                     <div>
-                        <div className="d-flex text-white align-items-center">
+                        <div className="d-flex text-white user align-items-center">
 {/*                            
                            
                   
@@ -140,7 +220,7 @@ export function HomeComponent({ cartCount,cartItems }) {
                             cookies['userName'] &&   <span className="me-2">Welcome, {cookies['userName']}</span>
 
                            }
-                             <button className="ms-3 btn text-light" onClick={handleLoginClick}>
+                             <button className="ms-1 btn text-light" onClick={handleLoginClick}>
                                 {cookies['userName'] ? "SignOut" : "SignIn"}
                              </button>
 
@@ -149,9 +229,9 @@ export function HomeComponent({ cartCount,cartItems }) {
                            
                            
                             {/* <div className="bi ms-3 bi-search"></div> */}
-                            <div className=" ms-3 d-flex" style={{ fontSize: '12px' }}>
-                                <div className="border border-1 p-1 text-center" style={{ width: '50px' }}>CART</div>
-                                <button onClick={showCartItems} className="border  border-1 p-1 p" >
+                            <div className="d-flex count" style={{ fontSize: '12px' }}>
+                                <div className="border border-1 p-1 text-center" style={{ width: '50px',marginRight:'' }}>CART</div>
+                                <button onClick={showCartItems} className="border border-1 p-1 p" >
                                      
                                     {cartCount}
                                 </button>
@@ -169,7 +249,7 @@ export function HomeComponent({ cartCount,cartItems }) {
 
 
 
-    <div className="carousel slide" id="banners" data-bs-theme="dark" data-bs-ride="carousel">
+    <div className="carousel slidebar slide" id="banners" data-bs-theme="dark" data-bs-ride="carousel">
                 <div className="carousel-inner">
                     
                     <div className="carousel-item active one" data-bs-interval="5000">
@@ -232,7 +312,11 @@ export function HomeComponent({ cartCount,cartItems }) {
                              </SearchContext.Provider> */}
 
                  <SearchContext.Provider value ={contextValue}>
-                    <SearchResult/>
+                    
+                  
+                    <SearchResult />
+
+                    
                  </SearchContext.Provider>
                 
                 

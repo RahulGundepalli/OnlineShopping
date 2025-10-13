@@ -1,102 +1,177 @@
-import axios from "axios";
-import { useFormik } from "formik";
-import { useCookies } from "react-cookie";
-import { useNavigate } from "react-router-dom";
+  import axios from "axios";
+  import { useFormik } from "formik";
+  import { useState } from "react";
+  import { useCookies } from "react-cookie";
+  import { Link, useNavigate } from "react-router-dom";
+  // import { ForgotPasswordComponent } from "../forgotPassword/forgotPass";
+  import { ForgotPasswordComponent } from "./forgotPassword/forgotPass";
+  export function LoginComponent(){
 
-export function LoginComponent(){
+  const[cookies,setCookie,removeCookie] = useCookies(['userName']);
+    const [showForgotPassword, setShowForgotPassword] = useState(false); // ADD THIS STATE
+    const navigate = useNavigate();
 
-const[cookies,setCookie,removeCookie] = useCookies(['userName']);
 
-  const formik = useFormik({
-    initialValues:{
-      userName:'',
-      password:''
-    },
 
-    onSubmit:(user)=>{
-      axios.get('http://127.0.0.1:5231/get-users')
-      .then(response=>{
-        let result = response.data.find((item)=>item.userName===user.userName)
-        console.log(user.userName);
-     
-        if(result){
-          if(result.password===user.password){
+    const formik = useFormik({
+      initialValues:{
+        Email:'',
+        Password:''
+      },
+
+      onSubmit:(user)=>{
+        axios.get('http://127.0.0.1:5231/get-users')
+        .then(response=>{
+         
+          const result = response.data.filter((item)=> item.Email.trim().toLowerCase() === user.Email.trim().toLowerCase());
+
+          console.log("Found users:",result);
+      
+          if(result.length >0){
+              // Try to find a user with matching password
+      const matchedUser = result.find(item => item.Password === user.Password);  
+
+
+            if(matchedUser){
+
+              
+              setCookie('userName',matchedUser.UserName);
+                // console.log(item.userName);
+                
+              navigate('/')
+                alert("Welcome to OnlineShopping")
             
-            setCookie('userName',user.userName);
-              console.log(item.userName);
-            navigate('/')
+            }
+            else{
+              alert("Invalid Password");
+          
+            }
+          
           }
+
           else{
-            alert("Invalid Password");
-        
+            alert("not found");
           }
-        }
+        })
+      }
+    })
 
-        else{
-          alert("not found");
-        }
-      })
+
+
+    function handleRegisterClick(){
+
+      navigate('/register-page');
+
+
     }
-  })
 
 
-  const navigate = useNavigate();
+      function handleForgotPasswordClick(){
+        setShowForgotPassword(true);
+      }
 
-  function handleRegisterClick(){
+      function handleBackToLogin(){
 
-    navigate('/register-page');
+        setShowForgotPassword(false);
+      }
+
+      if(showForgotPassword){
+          return <ForgotPasswordComponent onBackToLogin={handleBackToLogin}/>
+      }
+
+      return(
+          <div className="container-fluid">
+      
+        
 
 
-  }
-    return(
-        <div className="container-fluid">
-    
-       
 
 
+          <form className='d-flex justify-content-center my-5' onSubmit={formik.handleSubmit} style={{color:"black"}}>
+
+            
+        <div className='bg-light   p-4 border border-2'style={{width:'500px',height:'330px'}}>
+                  <h5>Login or create account</h5>
+            
+            <dl>
+
+              <dt>Email</dt>
+              <dd><input type="email" name="Email" value={formik.values.Email} className="form-control" onChange={formik.handleChange} /></dd>
+              <dd className="text-danger"></dd>
 
 
-        <form className='d-flex justify-content-center my-5' onSubmit={formik.handleSubmit} style={{color:"black"}}>
-
-          
-       <div className='bg-light   p-4 border border-2'style={{width:'500px',height:'330px'}}>
-                <h5>Login or create account</h5>
-          
-          <dl>
-
-            <dt>UserName</dt>
-            <dd><input type="text" name="userName" className="form-control" onChange={formik.handleChange} /></dd>
+            <dt>Password</dt>
+            <dd><input type="password" name="Password"  value={formik.values.Password} className="form-control" onChange={formik.handleChange} /></dd>
             <dd className="text-danger"></dd>
+            <Link onClick={handleForgotPasswordClick} className="d-flex justify-content-end">Forgot password</Link>
 
-
-          <dt>Password</dt>
-          <dd><input type="password" name="password" className="form-control" onChange={formik.handleChange} /></dd>
-          <dd className="text-danger"></dd>
-
-           
+            
+            
+            
           
-           
-         
-        </dl>
+          </dl>
 
-       <div className='text-center '>
-         <button type='submit' className='btn btn-warning w-100 mx-1'>Login</button>
-           <span>OR</span>   
-         
-         <div>
-             <span className="text-decoration-underline" style={{cursor:"pointer"}} onClick={handleRegisterClick}>Register</span>
-         </div>
-
-       </div>
-        <div>
-         
-        </div>
-
-       </div>
-      </form>
-
-
+        <div className='text-center '>
+          <button type='submit' className='btn btn-warning w-100 mx-1'>Login</button>
+            <span>OR</span>   
+          
+          <div>
+            <b>You have no account?</b>  <span className="text-decoration-underline" style={{cursor:"pointer"}} onClick={handleRegisterClick}>Register</span>
+          </div>
 
         </div>
-    )
-}
+          <div>
+          
+          </div>
+
+        </div>
+        </form>
+
+
+
+          </div>
+      )
+  }
+
+
+
+
+
+//   // In login.jsx - fix the onSubmit function
+// const formik = useFormik({
+//   initialValues: {
+//     Email: '',
+//     Password: ''
+//   },
+
+//   onSubmit: (user) => {
+//     axios.get('http://127.0.0.1:5231/get-users')
+//     .then(response => {
+//       // Filter users by email (case insensitive)
+//       const results = response.data.filter((item) => 
+//         item.Email.trim().toLowerCase() === user.Email.trim().toLowerCase()
+//       );
+
+//       console.log("Found users:", results);
+
+//       if (results.length > 0) {
+//         // Try to find a user with matching password
+//         const matchedUser = results.find(item => item.Password === user.Password);
+
+//         if (matchedUser) {
+//           setCookie('userName', matchedUser.UserName);
+//           navigate('/');
+//           alert("Welcome to OnlineShopping");
+//         } else {
+//           alert("Invalid Password");
+//         }
+//       } else {
+//         alert("Email not found");
+//       }
+//     })
+//     .catch(error => {
+//       console.error("Login error:", error);
+//       alert("Login failed");
+//     });
+//   }
+// });
