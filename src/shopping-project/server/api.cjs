@@ -9,7 +9,7 @@
 
       
 
-
+  //  "api": "node src/shopping-project/server/api.cjs"
 
     const app = express();
     app.use(cors());
@@ -23,7 +23,9 @@
 
 
 
-const mongoUrl = "mongodb://127.0.0.1:27017";
+// const mongoUrl = "mongodb://localhost:27017/mydb";
+
+const mongoUrl = process.env.MONGODB_URI || "mongodb://localhost:27017/mydb";
 const dbName = "shopping-project";
 
 
@@ -34,15 +36,36 @@ const dbName = "shopping-project";
 
 
 // Email transporter configuration
+// const transporter = nodemailer.createTransport({
+//   service: "gmail",
+//   auth: {
+//     user: "rahulrock950518@gmail.com", // Replace with your email
+//     pass: "dwhlfvdkrcqugpey",    // Replace with your app password
+//   },
+// });
+
+// ==========================================================
+
+
 const transporter = nodemailer.createTransport({
   service: "gmail",
   auth: {
-    user: "rahulrock950518@gmail.com", // Replace with your email
-    pass: "dwhlfvdkrcqugpey",    // Replace with your app password
+    user: process.env.EMAIL_USER,
+    pass: process.env.EMAIL_PASS,
   },
 });
 
 
+
+
+
+
+
+
+
+
+
+// =========================================
 // Test email connection
 // transporter.verify(function (error, success) {
 //   if (error) {
@@ -61,7 +84,7 @@ app.post("/forgot-password", (req, res) => {
     return;
   }
 
-  mongoClient.connect("mongodb://127.0.0.1:27017")
+  mongoClient.connect(mongoUrl)
     .then(clientObj => {
       const db = clientObj.db("shopping-project");
 
@@ -127,7 +150,7 @@ app.post("/verify-reset-otp", (req, res) => {
     return;
   }
 
-  mongoClient.connect("mongodb://127.0.0.1:27017")
+  mongoClient.connect(mongoUrl)
     .then(clientObj => {
       const db = clientObj.db("shopping-project");
 
@@ -172,7 +195,7 @@ app.post("/reset-password", (req, res) => {
     return;
   }
 
-  mongoClient.connect("mongodb://127.0.0.1:27017")
+  mongoClient.connect(mongoUrl)
     .then(clientObj => {
       const db = clientObj.db("shopping-project");
 
@@ -224,7 +247,7 @@ app.post("/reset-password", (req, res) => {
 // ======================================================================
     app.get("/get-products",(req,res)=>{
 
-        mongoClient.connect("mongodb://127.0.0.1:27017").then(clientObj=>{
+        mongoClient.connect(mongoUrl).then(clientObj=>{
             var database = clientObj.db("shopping-project");
             database.collection("products").find({}).toArray().then(document=>{
                 res.send(document);
@@ -237,7 +260,7 @@ app.post("/reset-password", (req, res) => {
 
     app.get("/get-menfashion-jeans",(req,res)=>{
     
-         mongoClient.connect("mongodb://127.0.0.1:27017").then(clientObj=>{
+         mongoClient.connect(mongoUrl).then(clientObj=>{
             var database = clientObj.db("shopping-project");
 
             database.collection("menfash").find({}).toArray().then(document=>{
@@ -252,7 +275,7 @@ app.post("/reset-password", (req, res) => {
     app.get("/get-menfashion-cloths",(req,res)=>{
         
 
-         mongoClient.connect("mongodb://127.0.0.1:27017").then(clientObj=>{
+         mongoClient.connect(mongoUrl).then(clientObj=>{
             var database = clientObj.db("shopping-project");
 
             database.collection("menfashCloths").find({}).toArray().then(document=>{
@@ -267,7 +290,7 @@ app.post("/reset-password", (req, res) => {
 
     app.get("/get-menfashion-Tshirts",(req,res)=>{
 
-         mongoClient.connect("mongodb://127.0.0.1:27017").then(clientObj=>{
+         mongoClient.connect(mongoUrl).then(clientObj=>{
             var database = clientObj.db("shopping-project");
 
             database.collection("menfashTshirts").find({}).toArray().then(document=>{
@@ -282,7 +305,7 @@ app.get("/get-menfashion-product-images", (req, res)=>{
 
     const pid = parseInt(req.params.productId);
 
-    mongoClient.connect("mongodb://127.0.0.1:27017").then(clientObj=>{
+    mongoClient.connect(mongoUrl).then(clientObj=>{
         var database = clientObj.db("shopping-project");
 
         database.collection("menfashCloths").find({}).toArray().then(document=>{
@@ -297,7 +320,7 @@ app.get("/get-menfashion-product-images", (req, res)=>{
 
  
 app.get("/get-menfashion-jeans-product-view",(req,res)=>{
-    mongoClient.connect("mongodb://127.0.0.1:27017").then(clientObj=>{
+    mongoClient.connect(mongoUrl).then(clientObj=>{
         var database = clientObj.db("shopping-project");
         database.collection("menfashZeens").find({}).toArray().then(document=>{
             res.send(document);
@@ -328,7 +351,7 @@ else {
 }
 
 
-    mongoClient.connect("mongodb://127.0.0.1:27017").then(clientObj => {
+    mongoClient.connect(mongoUrl).then(clientObj => {
         const db = clientObj.db("shopping-project");
 
         db.collection(collectionName).findOne({ productId: pid }).then(document => {
@@ -348,7 +371,7 @@ else {
 
         app.get("/get-home-page-layout",(req,res)=>{
 
-            mongoClient.connect('mongodb://127.0.0.1:27017').then(clientObj=>{
+            mongoClient.connect(mongoUrl).then(clientObj=>{
                 var database = clientObj.db("shopping-project");
                 database.collection("homePage").find({}).toArray().then(document=>{
                     res.send(document);
@@ -361,7 +384,7 @@ else {
 
 
         app.get("/get-users",(req,res)=>{
-            mongoClient.connect('mongodb://127.0.0.1:27017').then(clientObj=>{
+            mongoClient.connect(mongoUrl).then(clientObj=>{
 
                 var database = clientObj.db("shopping-project");
                 database.collection("logindetails").find({}).toArray().then(document =>{
@@ -374,7 +397,7 @@ else {
 
         app.get('/products/category/:category',(req,res)=>{
 
-            mongoClient.connect('mongodb://127.0.0.1:27017').then(clientObj=>{
+            mongoClient.connect(mongoUrl).then(clientObj=>{
                 var database = clientObj.db('shopping-project');
                 database.collection('allCategories').find({}).toArray().then(document=>{
                     res.send(document);
@@ -397,7 +420,7 @@ else {
         Mobile: req.body.Mobile,
     };
 
-    mongoClient.connect('mongodb://127.0.0.1:27017')
+    mongoClient.connect(mongoUrl)
         .then(clientObj => {
             const database = clientObj.db('shopping-project');
             database.collection('logindetails').insertOne(userReg)
@@ -414,7 +437,7 @@ else {
 app.post('/user-login', (req, res) => {
     const { Email, Password } = req.body;
 
-    mongoClient.connect('mongodb://127.0.0.1:27017')
+    mongoClient.connect(mongoUrl)
         .then(clientObj => {
             const database = clientObj.db('shopping-project');
 
@@ -442,7 +465,7 @@ app.post('/user-login', (req, res) => {
 
     const {q} = req.query;
 
-    mongoClient.connect("mongodb://127.0.0.1:27017").then(clientObj=>{
+    mongoClient.connect(mongoUrl).then(clientObj=>{
 
         const database = clientObj.db("shopping-project");
         database.collection("searchAllProducts").find({
@@ -464,12 +487,15 @@ app.post('/user-login', (req, res) => {
    })
 
 
-
-
+const port = process.env.PORT || 5231;
+app.listen(port,()=>{
+  console.log(`server started succesfully on port ${port}`)
+})
         
 
-    app.listen(5231);
-    console.log("server started succesfully on port http://127.0.0.1:5231");
+    // app.listen(5231);
+    // // console.log("server started succesfully on port http://127.0.0.1:5231");
 
-
+    // // app.listen(process.env.PORT || 5231);
+    // console.log("server started succesfully on port http://127.0.0.1:5231");
 

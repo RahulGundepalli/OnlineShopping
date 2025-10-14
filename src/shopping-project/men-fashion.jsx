@@ -51,7 +51,7 @@
 
 
         useEffect(()=>{
-            axios.get(`http://127.0.0.1:5231/get-menfashion-jeans`)
+            axios.get(`http://127.0.0.1:5231z/get-menfashion-jeans`)
             .then(response=>{
                 setMenFashion(response.data);
                 console.log(menfashion);    

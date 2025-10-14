@@ -8,7 +8,8 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "api": "node src/shopping-project/server/api.cjs"
+    
+     "start": "node app.js"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
